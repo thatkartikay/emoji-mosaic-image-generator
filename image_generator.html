@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>imOG</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0f1220;
+      --card: #161a2b;
+      --border: #2a2f45;
+      --text: #e8ecf1;
+      --muted: #a5aec0;
+      --accent: #6ca1ff;
+      --accent-2: #8a6cff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: linear-gradient(120deg, #0f1220, #12152a 60%, #0f1220);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 900px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .title {
+      font-weight: 700;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #ffffff;
+    }
+
+    .title .badge {
+      font-size: 12px;
+      color: #0b1220;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .desc {
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+      margin: 8px 0 20px;
+      line-height: 1.5;
+    }
+
+    .zone {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 36px 20px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.02);
+      transition: 0.2s ease border-color, 0.2s ease background;
+      cursor: pointer;
+    }
+
+    .zone:hover {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .zone.dragover {
+      border-color: var(--accent-2);
+      background: rgba(138, 108, 255, 0.08);
+      transform: scale(1.01);
+    }
+
+    .zone p {
+      margin: 8px 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .zone strong {
+      color: var(--text);
+    }
+
+
+
+    .btns {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      background: #12162a;
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.15s ease transform, 0.15s ease background;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      border: none;
+    }
+
+    button.primary:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .progress {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.05s linear;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin-top: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .footer {
+      margin-top: 16px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    kbd {
+      background: #2a2f45;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title">
+        🧩 i'mOG
+      </div>
+    </div>
+
+    <p class="desc">
+      Make yours now!
+    </p>
+
+    <div id="dropZone" class="zone">
+      <div style="font-size: 40px; margin-bottom: 10px;">📸 ➜ 🎨+😀</div>
+      <p><strong>Drag & drop</strong> or <strong>click to choose</strong></p>
+      <p>Or press <kbd>Ctrl+V</kbd> / <kbd>Cmd+V</kbd> to paste</p>
+      <input id="fileInput" type="file" accept="image/*" class="hidden" />
+    </div>
+
+    <div class="btns">
+      <button id="downloadBtn" disabled>Download PNG</button>
+      <button id="clearBtn">Clear</button>
+    </div>
+
+    <div id="status" class="status">No image yet.</div>
+    <div class="progress">
+      <div class="progress-bar"></div>
+    </div>
+
+    <canvas id="outCanvas" width="0" height="0"></canvas>
+
+    <div class="hint">
+      The background uses your photo’s real colors. Emojis add texture. Zoom in!
+    </div>
+    <div class="footer">
+      Runs in your browser • No uploads • No data saved 😉
+    </div>
+  </div>
+
+  <script>
+    // Rich emoji palette
+    const EMOJI_PALETTE = [
+      { rgb: [0, 0, 0], emoji: '⚫' },
+      { rgb: [20, 20, 20], emoji: '🖤' },
+      { rgb: [30, 30, 30], emoji: '🌑' },
+      { rgb: [50, 50, 50], emoji: '⚙️' },
+      { rgb: [0, 0, 0], emoji: '💀' },
+      { rgb: [255, 0, 0], emoji: '❤️' },
+      { rgb: [255, 105, 180], emoji: '💖' },
+      { rgb: [255, 140, 0], emoji: '🧡' },
+      { rgb: [255, 255, 0], emoji: '💛' },
+      { rgb: [0, 128, 0], emoji: '💚' },
+      { rgb: [65, 105, 225], emoji: '💙' },
+      { rgb: [148, 0, 211], emoji: '💜' },
+      { rgb: [255, 192, 203], emoji: '🌸' },
+      { rgb: [255, 160, 122], emoji: '🦊' },
+      { rgb: [255, 220, 188], emoji: '😀' },
+      { rgb: [230, 190, 158], emoji: '😄' },
+      { rgb: [205, 165, 128], emoji: '😊' },
+      { rgb: [180, 135, 90], emoji: '😎' },
+      { rgb: [139, 100, 66], emoji: '🥳' },
+      { rgb: [255, 255, 255], emoji: '✨' },
+      { rgb: [192, 192, 192], emoji: '🔘' },
+      { rgb: [105, 105, 105], emoji: '🔧' },
+      { rgb: [255, 239, 213], emoji: '🧀' },
+      { rgb: [255, 218, 185], emoji: '🧸' },
+      { rgb: [255, 105, 97], emoji: '🔥' },
+      { rgb: [0, 0, 255], emoji: '💧' },
+      { rgb: [173, 216, 230], emoji: '☁️' },
+      { rgb: [147, 112, 219], emoji: '💐' },
+      { rgb: [128, 0, 128], emoji: '🌌' },
+      { rgb: [255, 255, 0], emoji: '⭐' },
+      { rgb: [0, 255, 0], emoji: '🐸' },
+      { rgb: [255, 165, 0], emoji: '🟠' },
+      { rgb: [255, 220, 0], emoji: '☀️' },
+      { rgb: [0, 128, 0], emoji: '🍀' },
+      { rgb: [34, 139, 34], emoji: '🌲' },
+      { rgb: [138, 43, 226], emoji: '🍇' },
+      { rgb: [244, 164, 96], emoji: '🦊' },
+      { rgb: [255, 140, 105], emoji: '🍑' },
+      { rgb: [255, 182, 193], emoji: '💗' },
+      { rgb: [210, 180, 140], emoji: '🏜️' },
+      { rgb: [160, 82, 45], emoji: '☕' },
+    ];
+
+    const EMOJI_FONT_STACK = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","EmojiOne","Twemoji",sans-serif';
+    const DEFAULT_EMOJI_SIZE = 14; // Set default size to 14px
+
+    // DOM Elements
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    // Removed: emojiSizeInput, emojiSizeLabel
+    const downloadBtn = document.getElementById('downloadBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const statusEl = document.getElementById('status');
+    const progressBar = document.querySelector('.progress-bar');
+    const progressContainer = document.querySelector('.progress');
+    const outCanvas = document.getElementById('outCanvas');
+    const outCtx = outCanvas.getContext('2d');
+
+    let sourceImage = null;
+
+    function setStatus(text) {
+      statusEl.textContent = text;
+    }
+
+    function colorDistance(r1, g1, b1, r2, g2, b2) {
+      return Math.sqrt(
+        Math.pow(r1 - r2, 2) +
+        Math.pow(g1 - g2, 2) +
+        Math.pow(b1 - b2, 2)
+      );
+    }
+
+    function pickBestEmoji(r, g, b) {
+      let bestEmoji = '🔸';
+      let bestDist = Infinity;
+      for (const item of EMOJI_PALETTE) {
+        const d = colorDistance(r, g, b, item.rgb[0], item.rgb[1], item.rgb[2]);
+        if (d < bestDist) {
+          bestDist = d;
+          bestEmoji = item.emoji;
+        }
+      }
+      return bestEmoji;
+    }
+
+    function handleFiles(files) {
+      if (!files || !files.length) return;
+      const file = files[0];
+      if (!file.type.startsWith('image/')) {
+        setStatus('Please select an image file.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          sourceImage = img;
+          setStatus(`Loaded: ${img.width}×${img.height}`);
+          renderMosaic();
+        };
+        img.onerror = () => setStatus('Failed to load image.');
+        img.src = reader.result;
+      };
+      reader.onerror = () => setStatus('Could not read file.');
+      reader.readAsDataURL(file);
+    }
+
+    function renderMosaic() {
+      if (!sourceImage) return;
+
+      // Use the new fixed default size
+      const emojiSize = DEFAULT_EMOJI_SIZE;
+      const maxCols = 100; // Fixed: Max 100 emojis wide
+
+      const scale = Math.min(1, maxCols / sourceImage.width);
+      const cols = Math.max(1, Math.round(sourceImage.width * scale));
+      const rows = Math.max(1, Math.round(sourceImage.height * scale));
+      const totalPixels = cols * rows;
+
+      // New Status Text including the product:
+      setStatus(`👨‍🎨 Hang Tight! Rendering ${cols}×${rows} tiles, total: ${totalPixels} tiles...`);
+      progressContainer.style.display = 'block';
+      progressBar.style.width = '0%';
+
+      // Sample down image
+      const sampleCanvas = document.createElement('canvas');
+      sampleCanvas.width = cols;
+      sampleCanvas.height = rows;
+      const sctx = sampleCanvas.getContext('2d');
+      sctx.imageSmoothingEnabled = true;
+      sctx.imageSmoothingQuality = 'high';
+      sctx.drawImage(sourceImage, 0, 0, cols, rows);
+      const imgData = sctx.getImageData(0, 0, cols, rows).data;
+
+      // Set canvas size
+      outCanvas.width = cols * emojiSize;
+      outCanvas.height = rows * emojiSize;
+
+      outCtx.clearRect(0, 0, outCanvas.width, outCanvas.height);
+
+      // Emoji settings
+      const emojiFontSize = Math.floor(emojiSize * 0.8);
+      outCtx.font = `${emojiFontSize}px ${EMOJI_FONT_STACK}`;
+      outCtx.textAlign = 'center';
+      outCtx.textBaseline = 'middle';
+      const centerOffset = emojiSize / 2;
+
+      let drawn = 0;
+      const batchSize = 500;
+
+      function drawBatch() {
+        const end = Math.min(drawn + batchSize, totalPixels);
+        for (; drawn < end; drawn++) {
+          const x = drawn % cols;
+          const y = Math.floor(drawn / cols);
+          const idx = (y * cols + x) * 4;
+          const r = imgData[idx];
+          const g = imgData[idx + 1];
+          const b = imgData[idx + 2];
+
+          // Fill with exact color
+          outCtx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+          outCtx.fillRect(x * emojiSize, y * emojiSize, emojiSize, emojiSize);
+
+          // Overlay emoji
+          const emoji = pickBestEmoji(r, g, b);
+          outCtx.globalAlpha = 0.65;
+          outCtx.fillText(emoji, x * emojiSize + centerOffset, y * emojiSize + centerOffset);
+          outCtx.globalAlpha = 1.0;
+        }
+
+        progressBar.style.width = `${(drawn / totalPixels) * 100}%`;
+
+        if (drawn < totalPixels) {
+          requestAnimationFrame(drawBatch);
+        } else {
+          progressContainer.style.display = 'none';
+          downloadBtn.disabled = false;
+          setStatus(`✅ Done: ${cols}×${rows} tiles (${outCanvas.width}×${outCanvas.height}px)`);
+          outCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      drawBatch();
+    }
+
+    function downloadPNG() {
+      if (!outCanvas.width || !outCanvas.height) return;
+      const link = document.createElement('a');
+      link.download = 'emoji-mosaic.png';
+      link.href = outCanvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function clearAll() {
+      sourceImage = null;
+      outCanvas.width = 0;
+      outCanvas.height = 0;
+      downloadBtn.disabled = true;
+      progressContainer.style.display = 'none';
+      setStatus('Cleared. Drop or paste a new image.');
+    }
+
+    // Event Listeners
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', e => handleFiles(e.target.files));
+
+    ['dragenter', 'dragover'].forEach(ev =>
+      dropZone.addEventListener(ev, e => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add('dragover');
+      })
+    );
+    ['dragleave', 'drop'].forEach(ev =>
+      dropZone.addEventListener(ev, e => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove('dragover');
+        if (ev === 'drop') handleFiles(e.dataTransfer.files);
+      })
+    );
+
+    document.addEventListener('paste', e => {
+      const items = (e.clipboardData || window.clipboardData)?.items || [];
+      for (const item of items) {
+        if (item.kind === 'file' && item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          handleFiles([file]);
+          break;
+        }
+      }
+    });
+
+    // Removed: emojiSizeInput event listener
+
+    downloadBtn.addEventListener('click', downloadPNG);
+    clearBtn.addEventListener('click', clearAll);
+
+    // Init
+    downloadBtn.disabled = true;
+  </script>
+</body>
+
+</html>
